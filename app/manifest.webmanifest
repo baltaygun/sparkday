@@ -1,0 +1,15 @@
+{
+  "name": "SparkDay ADHD Daily Planner",
+  "short_name": "SparkDay",
+  "description": "A gentle ADHD daily planner: top 3, energy-based next task, focus timer, brain dump, gentle habit streaks and a reward jar.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f6f4ef",
+  "theme_color": "#7c9a86",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
