@@ -505,7 +505,7 @@ function vDump() {
   <div class="card"><form id="dF"><textarea id="dT" placeholder="Type anything… one thought per line"></textarea>
     <div class="row" style="justify-content:space-between;margin-top:8px"><span class="muted">Enter = new line</span><button class="btn">Dump it</button></div></form></div>
   <div class="card"><h2>In my head <span class="r">${S.dump.length}</span></h2>
-    ${S.dump.length ? `<ul class="list" id="dL">${S.dump.map((d) => `<li data-id="${d.id}"><div class="grow"><div class="t">${esc(d.t)}</div><div class="meta">${new Date(d.at).toLocaleDateString()}</div></div>
+    ${S.dump.length ? `<ul class="list" id="dL">${S.dump.map((d) => `<li data-id="${d.id}"><div class="grow"><div class="t">${esc(d.t)}</div><div class="meta">${niceDate(dkey(new Date(d.at)))}</div></div>
       <button class="btn sm ghost" data-a="task">→ Today</button><button class="ic" data-a="later" title="Tomorrow">⏭</button><button class="ic" data-a="del" title="Let it go">✕</button></li>`).join('')}</ul>
       <div class="row" style="justify-content:flex-end;margin-top:8px"><button class="btn sm ghost" id="dClear">Let all of it go</button></div>` : `<div class="empty">Your head is clear. Enjoy it. ☁️</div>`}
   </div>`;
