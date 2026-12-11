@@ -1,0 +1,714 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#7c9a86">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="SparkDay">
+<title>SparkDay Demo · ADHD Daily Planner</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-180.png">
+<style>
+:root{
+  --bg:#f6f4ef; --card:#ffffff; --ink:#2c3330; --soft:#6b7570; --line:#e6e2d9;
+  --acc:#7c9a86; --acc2:#e9a97b; --acc3:#9b8ec4; --accbg:#e8efe9;
+  --low:#8fb8a0; --med:#e8c06a; --high:#e58e73;
+  --r:18px; --sh:0 2px 10px rgba(40,50,45,.07);
+}
+body.t-lavender{--acc:#8e83c0;--accbg:#ecebf6;--acc2:#e8a3b5}
+body.t-ocean{--acc:#5f97b5;--accbg:#e4eff5;--acc2:#f0b36b}
+body.t-peach{--acc:#d98b6a;--accbg:#f8ece5;--acc2:#7fa889}
+body.t-mono{--acc:#5d625f;--accbg:#ececea;--acc2:#a3a7a4}
+body.dark{--bg:#1c201f;--card:#262b29;--ink:#eef0ec;--soft:#a4aca7;--line:#353b38;--accbg:#2f3834;--sh:none}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif}
+body.big{font-size:18px}
+button,input,textarea,select{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none}
+.wrap{max-width:640px;margin:0 auto;padding:16px 16px calc(96px + env(safe-area-inset-bottom))}
+header.top{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 2px 12px}
+header.top h1{font-size:1.45em;margin:0;letter-spacing:-.01em}
+header.top .sub{color:var(--soft);font-size:.88em}
+.logo{display:inline-flex;width:34px;height:34px;border-radius:11px;background:var(--acc);color:#fff;align-items:center;justify-content:center;font-weight:800;margin-right:10px;flex:none}
+.card{background:var(--card);border-radius:var(--r);padding:16px;margin:0 0 14px;box-shadow:var(--sh);border:1px solid var(--line)}
+.card h2{font-size:1.05em;margin:0 0 10px;display:flex;align-items:center;gap:8px}
+.card h2 .r{margin-left:auto;font-weight:500;color:var(--soft);font-size:.85em}
+.muted{color:var(--soft);font-size:.9em}
+.row{display:flex;gap:8px;align-items:center}
+.grow{flex:1;min-width:0}
+input[type=text],input[type=number],input[type=date],textarea,select{width:100%;padding:11px 13px;border-radius:12px;border:1px solid var(--line);background:var(--bg);outline:none}
+input:focus,textarea:focus,select:focus{border-color:var(--acc)}
+textarea{resize:vertical;min-height:90px}
+.btn{background:var(--acc);color:#fff;padding:11px 16px;border-radius:12px;font-weight:600;white-space:nowrap}
+.btn.ghost{background:var(--accbg);color:var(--ink)}
+.btn.sm{padding:7px 11px;font-size:.88em;border-radius:10px}
+.btn.warn{background:#c86a5a}
+.btn:active{transform:scale(.97)}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{padding:6px 12px;border-radius:99px;background:var(--accbg);font-size:.88em;border:2px solid transparent}
+.chip.on{border-color:var(--acc);background:var(--card);font-weight:600}
+.e-low{--ec:var(--low)} .e-med{--ec:var(--med)} .e-high{--ec:var(--high)}
+.dot{width:10px;height:10px;border-radius:50%;background:var(--ec,var(--line));flex:none}
+ul.list{list-style:none;margin:0;padding:0}
+ul.list li{display:flex;align-items:flex-start;gap:10px;padding:10px 2px;border-bottom:1px solid var(--line)}
+ul.list li:last-child{border-bottom:0}
+.chk{width:26px;height:26px;border-radius:9px;border:2px solid var(--acc);flex:none;display:flex;align-items:center;justify-content:center;color:#fff;margin-top:1px}
+.chk.on{background:var(--acc)}
+.chk.on::after{content:"✓";font-weight:800;font-size:15px}
+li.done .t{text-decoration:line-through;color:var(--soft)}
+.t{word-break:break-word}
+.meta{font-size:.78em;color:var(--soft);display:flex;gap:8px;align-items:center;margin-top:2px;flex-wrap:wrap}
+.tag{background:var(--accbg);padding:1px 8px;border-radius:99px}
+.ic{width:34px;height:34px;border-radius:10px;display:inline-flex;align-items:center;justify-content:center;color:var(--soft);flex:none}
+.ic:hover{background:var(--accbg)}
+.steps{margin:6px 0 0 0;padding:0;list-style:none}
+.steps li{border:0!important;padding:4px 0!important}
+.steps .chk{width:20px;height:20px;border-radius:7px}
+.steps .chk.on::after{font-size:12px}
+.empty{text-align:center;color:var(--soft);padding:14px 6px;font-size:.92em}
+nav.tabs{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);display:flex;justify-content:center;padding:6px 6px calc(6px + env(safe-area-inset-bottom));z-index:20}
+nav.tabs .in{display:flex;max-width:640px;width:100%}
+nav.tabs button{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 0;font-size:.72em;color:var(--soft);border-radius:12px}
+nav.tabs button .i{font-size:1.45em;line-height:1}
+nav.tabs button.on{color:var(--acc);font-weight:700;background:var(--accbg)}
+.pick{background:linear-gradient(135deg,var(--acc),color-mix(in srgb,var(--acc) 70%,var(--acc2)));color:#fff;border:0}
+.pick .muted{color:rgba(255,255,255,.85)}
+.pick .chip{background:rgba(255,255,255,.22);color:#fff}
+.pick .chip.on{background:#fff;color:var(--ink);border-color:#fff}
+.pickbox{background:rgba(255,255,255,.16);border-radius:14px;padding:14px;margin-top:12px;font-size:1.08em;font-weight:600}
+.pickbox .btn{background:#fff;color:var(--ink)}
+.timer{display:flex;flex-direction:column;align-items:center;padding:8px 0}
+.ring{position:relative;width:240px;height:240px}
+.ring svg{transform:rotate(-90deg)}
+.ring .num{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.ring .num b{font-size:3.1em;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.stat{background:var(--accbg);border-radius:14px;padding:10px;text-align:center}
+.stat b{display:block;font-size:1.35em}
+.stat span{font-size:.78em;color:var(--soft)}
+.faces{display:flex;justify-content:space-between;gap:4px}
+.faces button{font-size:1.75em;flex:1;padding:6px 0;border-radius:12px;filter:grayscale(.85);opacity:.55}
+.faces button.on{filter:none;opacity:1;background:var(--accbg)}
+.lvls{display:flex;gap:6px}
+.lvls button{flex:1;height:34px;border-radius:10px;background:var(--accbg);font-weight:600;color:var(--soft)}
+.lvls button.on{background:var(--acc);color:#fff}
+.habit{padding:12px 0;border-bottom:1px solid var(--line)}
+.habit .hrow{display:flex;align-items:center;gap:10px}
+.habit:last-child{border-bottom:0}
+.week7{display:flex;gap:4px;margin:8px 0 0 44px}
+.week7 button{flex:1;max-width:44px;height:30px;border-radius:9px;background:var(--accbg);font-size:.7em;color:var(--soft);display:flex;align-items:center;justify-content:center}
+.week7 button.on{background:var(--acc);color:#fff}
+.week7 button.today{outline:2px solid var(--acc2);outline-offset:1px}
+.jar{display:flex;align-items:center;gap:16px}
+.jarsvg{width:110px;flex:none}
+.days{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-bottom:12px}
+.days button{padding:8px 0;border-radius:12px;background:var(--accbg);display:flex;flex-direction:column;align-items:center;font-size:.78em;color:var(--soft)}
+.days button b{font-size:1.25em;color:var(--ink)}
+.days button.on{background:var(--acc);color:#fff}
+.days button.on b{color:#fff}
+.days button i{font-style:normal;font-size:.8em;height:1em}
+.sub-tabs{display:flex;gap:6px;overflow-x:auto;margin:0 0 14px;padding-bottom:2px}
+.sub-tabs button{padding:8px 14px;border-radius:99px;background:var(--card);border:1px solid var(--line);white-space:nowrap;font-size:.9em}
+.sub-tabs button.on{background:var(--acc);color:#fff;border-color:var(--acc)}
+.toast{position:fixed;left:50%;bottom:calc(86px + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(20px);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:99px;font-size:.9em;opacity:0;transition:.25s;z-index:50;pointer-events:none;max-width:90vw;text-align:center}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+.modal{position:fixed;inset:0;background:rgba(20,25,22,.45);display:none;align-items:flex-end;justify-content:center;z-index:40}
+.modal.show{display:flex}
+.sheet{background:var(--card);width:100%;max-width:640px;border-radius:22px 22px 0 0;padding:18px 18px calc(22px + env(safe-area-inset-bottom));max-height:88vh;overflow:auto}
+.sheet h3{margin:0 0 12px}
+.field{margin-bottom:12px}
+.field label{display:block;font-size:.82em;color:var(--soft);margin-bottom:4px;font-weight:600}
+.demo-bar{background:var(--acc2);color:#fff;text-align:center;padding:8px 12px;font-size:.86em;font-weight:600}
+.demo-bar a{color:#fff}
+.confetti{position:fixed;pointer-events:none;z-index:60;font-size:22px;animation:fall 1.1s ease-out forwards}
+@keyframes fall{to{transform:translateY(160px) rotate(220deg);opacity:0}}
+.bar{height:8px;border-radius:99px;background:var(--accbg);overflow:hidden}
+.bar i{display:block;height:100%;background:var(--acc);border-radius:99px}
+.swatches{display:flex;gap:10px}
+.swatches button{width:38px;height:38px;border-radius:50%;border:3px solid transparent}
+.swatches button.on{border-color:var(--ink)}
+.toggle{display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+.toggle:last-child{border-bottom:0}
+.sw{width:48px;height:28px;border-radius:99px;background:var(--line);position:relative;flex:none}
+.sw::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;transition:.2s}
+.sw.on{background:var(--acc)}
+.sw.on::after{left:23px}
+.water{display:flex;gap:4px;flex-wrap:wrap}
+.water button{font-size:1.5em;opacity:.25}
+.water button.on{opacity:1}
+.hint{background:var(--accbg);border-radius:14px;padding:12px 14px;font-size:.9em;margin-bottom:14px}
+</style>
+</head>
+<body>
+<div id="demoBar"></div>
+<div class="wrap">
+  <header class="top">
+    <div class="row"><span class="logo">✦</span><div><h1 id="hTitle">Today</h1><div class="sub" id="hSub"></div></div></div>
+    <button class="ic" id="btnSettings" title="Settings" aria-label="Settings">⚙︎</button>
+  </header>
+  <main id="view"></main>
+</div>
+<nav class="tabs"><div class="in" id="tabs"></div></nav>
+<div class="modal" id="modal"><div class="sheet" id="sheet"></div></div>
+<div class="toast" id="toast"></div>
+
+<script>
+'use strict';
+/* SparkDay ADHD Daily Planner — all data stays in this browser (localStorage). */
+const DEMO = true;
+const SHOP_URL = 'https://cansparkstudio.etsy.com';
+const KEY = 'sparkday_demo';
+
+/* ---------- helpers ---------- */
+const $ = (s, el = document) => el.querySelector(s);
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const uid = () => Math.random().toString(36).slice(2, 9) + Date.now().toString(36).slice(-3);
+const pad = (n) => String(n).padStart(2, '0');
+const dkey = (d = new Date()) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+const parseD = (k) => { const [y, m, d] = k.split('-').map(Number); return new Date(y, m - 1, d); };
+const addDays = (k, n) => { const d = parseD(k); d.setDate(d.getDate() + n); return dkey(d); };
+const TODAY = () => dkey();
+const DOW = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+const niceDate = (k) => { const d = parseD(k); return `${DOW[d.getDay()]}, ${MON[d.getMonth()]} ${d.getDate()}`; };
+const ENERGY = { low: 'Low', med: 'Medium', high: 'High' };
+const ENERGY_RANK = { low: 1, med: 2, high: 3 };
+
+function defaults() {
+  return {
+    v: 1, created: TODAY(),
+    tasks: [], dump: [],
+    habits: [
+      { id: uid(), name: 'Take meds', emoji: '💊', log: {} },
+      { id: uid(), name: 'Drink water', emoji: '💧', log: {} },
+      { id: uid(), name: 'Move my body', emoji: '🚶', log: {} },
+    ],
+    routines: {
+      morning: [{ id: uid(), t: 'Glass of water' }, { id: uid(), t: 'Meds / vitamins' }, { id: uid(), t: 'Get dressed' }, { id: uid(), t: 'Look at today\'s top 3' }],
+      evening: [{ id: uid(), t: 'Phone on charger' }, { id: uid(), t: 'Brain dump tomorrow\'s worries' }, { id: uid(), t: 'Set out clothes & keys' }, { id: uid(), t: 'Screens off' }],
+    },
+    routineLog: {}, moods: {}, water: {}, focusLog: {},
+    jar: { coins: 0, earned: 0, rewards: [{ id: uid(), name: 'Fancy coffee', cost: 10 }, { id: uid(), name: 'Episode of my show', cost: 15 }, { id: uid(), name: 'Something small I want', cost: 40 }], history: [] },
+    settings: { theme: 'sage', dark: false, big: false, sound: true, focusMin: 25, breakMin: 5, waterGoal: 8, name: '' },
+    timer: null,
+  };
+}
+
+let S;
+function load() {
+  let raw = null;
+  try { raw = DEMO ? sessionStorage.getItem(KEY) : localStorage.getItem(KEY); } catch (e) {}
+  if (raw) { try { S = Object.assign(defaults(), JSON.parse(raw)); } catch (e) { S = defaults(); } }
+  else { S = defaults(); if (DEMO) seedDemo(); }
+  S.settings = Object.assign(defaults().settings, S.settings);
+}
+function save() {
+  try { (DEMO ? sessionStorage : localStorage).setItem(KEY, JSON.stringify(S)); } catch (e) { toast('Could not save — storage is full or blocked'); }
+}
+function seedDemo() {
+  const t = TODAY();
+  const mk = (title, energy, extra = {}) => S.tasks.push(Object.assign({ id: uid(), title, energy, date: t, done: false, top: false, steps: [], created: Date.now() }, extra));
+  mk('Reply to the dentist email', 'low', { top: true });
+  mk('Clean the kitchen', 'med', { top: true, steps: [{ id: uid(), t: 'Load the dishwasher', done: true }, { id: uid(), t: 'Wipe counters', done: false }, { id: uid(), t: 'Take out the trash', done: false }] });
+  mk('Finish the project report', 'high', { top: true, steps: [{ id: uid(), t: 'Open the doc', done: false }, { id: uid(), t: 'Write 3 bullet points', done: false }, { id: uid(), t: 'Add the numbers', done: false }] });
+  mk('Water the plants', 'low', { done: true, doneAt: Date.now() });
+  mk('Order birthday gift for Mom', 'low', { date: addDays(t, 1) });
+  mk('Grocery run', 'med', { date: addDays(t, 2) });
+  S.dump = [{ id: uid(), t: 'Look into that pottery class', at: Date.now() }, { id: uid(), t: 'Cancel unused streaming subscription', at: Date.now() }, { id: uid(), t: 'Call Sam back about the weekend', at: Date.now() }];
+  S.habits.forEach((h, i) => { for (let d = 1; d < 12; d++) if ((d + i) % 4) h.log[addDays(t, -d)] = true; });
+  S.moods[addDays(t, -1)] = { mood: 4, energy: 3, note: '' };
+  S.jar.coins = 23; S.jar.earned = 31;
+  S.focusLog[t] = 25; S.focusLog[addDays(t, -1)] = 50;
+}
+
+/* ---------- ui primitives ---------- */
+let toastT;
+function toast(msg) { const el = $('#toast'); el.textContent = msg; el.classList.add('show'); clearTimeout(toastT); toastT = setTimeout(() => el.classList.remove('show'), 2200); }
+function openSheet(html, onMount) { $('#sheet').innerHTML = html; $('#modal').classList.add('show'); onMount && onMount($('#sheet')); }
+function closeSheet() { $('#modal').classList.remove('show'); }
+$('#modal').addEventListener('click', (e) => { if (e.target.id === 'modal') closeSheet(); });
+function confetti(x = innerWidth / 2, y = innerHeight / 2) {
+  const set = ['✨', '🎉', '⭐', '💛', '🌱'];
+  for (let i = 0; i < 9; i++) {
+    const s = document.createElement('div'); s.className = 'confetti'; s.textContent = set[i % set.length];
+    s.style.left = (x + (Math.random() - .5) * 160) + 'px'; s.style.top = (y + (Math.random() - .8) * 60) + 'px';
+    document.body.appendChild(s); setTimeout(() => s.remove(), 1200);
+  }
+}
+let actx;
+function beep(times = 3) {
+  if (!S.settings.sound) return;
+  try {
+    actx = actx || new (window.AudioContext || window.webkitAudioContext)();
+    for (let i = 0; i < times; i++) {
+      const o = actx.createOscillator(), g = actx.createGain(); o.connect(g); g.connect(actx.destination);
+      o.frequency.value = i % 2 ? 784 : 659; const t0 = actx.currentTime + i * .35;
+      g.gain.setValueAtTime(0, t0); g.gain.linearRampToValueAtTime(.25, t0 + .03); g.gain.exponentialRampToValueAtTime(.001, t0 + .3);
+      o.start(t0); o.stop(t0 + .32);
+    }
+  } catch (e) {}
+  try { if (navigator.userActivation && navigator.userActivation.hasBeenActive && navigator.vibrate) navigator.vibrate([200, 100, 200]); } catch (e) {}
+}
+function earn(n, why, ev) {
+  S.jar.coins += n; S.jar.earned += n; S.jar.history.unshift({ at: Date.now(), n, why });
+  S.jar.history = S.jar.history.slice(0, 60);
+  if (ev) confetti(ev.clientX, ev.clientY);
+}
+
+/* ---------- tabs ---------- */
+const TABS = [
+  { id: 'today', i: '☀︎', label: 'Today' },
+  { id: 'focus', i: '◷', label: 'Focus' },
+  { id: 'dump', i: '✎', label: 'Brain dump' },
+  { id: 'habits', i: '✓', label: 'Habits' },
+  { id: 'more', i: '☰', label: 'More' },
+];
+let tab = 'today', moreTab = 'mood', weekSel = null;
+function renderTabs() {
+  $('#tabs').innerHTML = TABS.map((t) => `<button data-tab="${t.id}" class="${t.id === tab ? 'on' : ''}"><span class="i">${t.i}</span>${t.label}</button>`).join('');
+}
+$('#tabs').addEventListener('click', (e) => { const b = e.target.closest('[data-tab]'); if (b) go(b.dataset.tab); });
+function go(t) { tab = t; renderTabs(); render(); window.scrollTo(0, 0); }
+
+function applyLook() {
+  document.body.className = [`t-${S.settings.theme}`, S.settings.dark ? 'dark' : '', S.settings.big ? 'big' : ''].join(' ');
+  document.querySelector('meta[name=theme-color]').content = getComputedStyle(document.body).getPropertyValue('--acc').trim() || '#7c9a86';
+}
+
+function render() {
+  applyLook();
+  const titles = { today: 'Today', focus: 'Focus', dump: 'Brain dump', habits: 'Habits', more: 'More' };
+  $('#hTitle').textContent = titles[tab];
+  const hr = new Date().getHours();
+  const hello = hr < 12 ? 'Good morning' : hr < 18 ? 'Good afternoon' : 'Good evening';
+  $('#hSub').textContent = tab === 'today' ? `${hello}${S.settings.name ? ', ' + S.settings.name : ''} · ${niceDate(TODAY())}` : niceDate(TODAY());
+  ({ today: vToday, focus: vFocus, dump: vDump, habits: vHabits, more: vMore })[tab]();
+}
+
+/* ---------- TODAY ---------- */
+let pickEnergy = null, pickId = null;
+function todayTasks() {
+  const t = TODAY();
+  return S.tasks.filter((x) => x.date && ((x.date <= t && !x.done) || (x.done && x.doneAt && dkey(new Date(x.doneAt)) === t)));
+}
+function taskLi(x) {
+  const t = TODAY();
+  const carried = !x.done && x.date < t;
+  const sd = x.steps.filter((s) => s.done).length;
+  return `<li class="${x.done ? 'done' : ''}" data-id="${x.id}">
+    <button class="chk ${x.done ? 'on' : ''}" data-act="toggle" aria-label="Done"></button>
+    <div class="grow"><div class="t">${esc(x.title)}</div>
+      <div class="meta e-${x.energy}"><span class="dot"></span>${ENERGY[x.energy]} energy${x.mins ? ` · ~${x.mins} min` : ''}${x.steps.length ? ` · ${sd}/${x.steps.length} steps` : ''}${carried ? ' · <span class="tag">carried over — no guilt</span>' : ''}</div>
+      ${x.steps.length && !x.done ? `<ul class="steps">${x.steps.map((s) => `<li><button class="chk ${s.done ? 'on' : ''}" data-act="step" data-s="${s.id}"></button><span class="${s.done ? 'muted' : ''}" style="${s.done ? 'text-decoration:line-through' : ''}">${esc(s.t)}</span></li>`).join('')}</ul>` : ''}
+    </div>
+    <button class="ic" data-act="star" title="Top 3" aria-label="Top 3">${x.top ? '★' : '☆'}</button>
+    <button class="ic" data-act="edit" title="Edit" aria-label="Edit">⋯</button>
+  </li>`;
+}
+function vToday() {
+  const list = todayTasks();
+  const open = list.filter((x) => !x.done);
+  const top = open.filter((x) => x.top);
+  const rest = open.filter((x) => !x.top);
+  const done = list.filter((x) => x.done);
+  const pct = list.length ? Math.round((done.length / list.length) * 100) : 0;
+  let pickHtml = '';
+  if (pickEnergy) {
+    const p = S.tasks.find((x) => x.id === pickId);
+    pickHtml = p ? `<div class="pickbox"><div>${esc(p.title)}</div>
+      ${p.steps.length ? `<div class="muted" style="font-weight:400;margin-top:4px">First tiny step: ${esc((p.steps.find((s) => !s.done) || p.steps[0]).t)}</div>` : ''}
+      <div class="row" style="margin-top:10px;flex-wrap:wrap"><button class="btn sm" data-pact="focus">Start 15-min focus</button><button class="btn sm" data-pact="again" style="background:rgba(255,255,255,.25);color:#fff">Not this one</button></div></div>`
+      : `<div class="pickbox">Nothing matches that energy. ${pickEnergy === 'low' ? 'Rest counts too. 💛' : 'Try a lower energy level.'}</div>`;
+  }
+  $('#view').innerHTML = `
+  <div class="card pick">
+    <h2>What should I do next?</h2>
+    <div class="muted" style="margin-bottom:10px">Pick your energy right now — I'll choose one task so you don't have to.</div>
+    <div class="chips" id="energyPick">${['low', 'med', 'high'].map((e) => `<button class="chip ${pickEnergy === e ? 'on' : ''}" data-e="${e}">${e === 'low' ? '◔ Low' : e === 'med' ? '◑ Medium' : '● High'}</button>`).join('')}</div>
+    ${pickHtml}
+  </div>
+  <div class="card">
+    <h2>Add a task</h2>
+    <form id="addForm" class="row"><input type="text" id="addT" class="grow" placeholder="What needs doing?" maxlength="200" autocomplete="off"><button class="btn">Add</button></form>
+    <div class="row" style="margin-top:10px;justify-content:space-between;flex-wrap:wrap;gap:6px">
+      <div class="chips" id="addE">${['low', 'med', 'high'].map((e) => `<button type="button" class="chip e-${e} ${addEnergy === e ? 'on' : ''}" data-e="${e}"><span class="dot" style="display:inline-block;margin-right:5px"></span>${ENERGY[e]}</button>`).join('')}</div>
+      <label class="muted row" style="gap:6px"><input type="checkbox" id="addTop" style="width:18px;height:18px"> Top 3</label>
+    </div>
+  </div>
+  <div class="card">
+    <h2>⭐ Top 3 today <span class="r">${top.length}/3</span></h2>
+    ${top.length ? `<ul class="list" data-list>${top.map(taskLi).join('')}</ul>` : `<div class="empty">Tap ☆ on up to 3 tasks that matter most today.</div>`}
+  </div>
+  <div class="card">
+    <h2>Everything else <span class="r">${rest.length}</span></h2>
+    ${rest.length ? `<ul class="list" data-list>${rest.map(taskLi).join('')}</ul>` : `<div class="empty">Nothing else. That's allowed. 🌿</div>`}
+  </div>
+  <div class="card">
+    <h2>Done today <span class="r">${done.length} · ${pct}%</span></h2>
+    <div class="bar" style="margin-bottom:8px"><i style="width:${pct}%"></i></div>
+    ${done.length ? `<ul class="list" data-list>${done.map(taskLi).join('')}</ul>` : `<div class="empty">Your wins will show up here.</div>`}
+  </div>`;
+  $('#addForm').onsubmit = (e) => {
+    e.preventDefault();
+    const v = $('#addT').value.trim(); if (!v) return;
+    const top = $('#addTop').checked && S.tasks.filter((x) => x.top && !x.done && x.date <= TODAY()).length < 3;
+    S.tasks.push({ id: uid(), title: v, energy: addEnergy, date: TODAY(), done: false, top, steps: [], created: Date.now() });
+    save(); render(); $('#addT').focus();
+  };
+  $('#addE').onclick = (e) => { const b = e.target.closest('[data-e]'); if (b) { addEnergy = b.dataset.e; $('#addE').querySelectorAll('.chip').forEach((c) => c.classList.toggle('on', c === b)); } };
+  $('#energyPick').onclick = (e) => { const b = e.target.closest('[data-e]'); if (!b) return; pickEnergy = b.dataset.e; pickId = choose(pickEnergy, null); render(); };
+  const pb = $('.pickbox'); if (pb) pb.onclick = (e) => {
+    const a = e.target.closest('[data-pact]'); if (!a) return;
+    if (a.dataset.pact === 'again') { pickId = choose(pickEnergy, pickId); render(); }
+    if (a.dataset.pact === 'focus') { startTimer('focus', 15, pickId); go('focus'); }
+  };
+  bindTaskLists();
+}
+let addEnergy = 'low';
+function choose(energy, notId) {
+  const pool = todayTasks().filter((x) => !x.done && ENERGY_RANK[x.energy] <= ENERGY_RANK[energy]);
+  if (!pool.length) return null;
+  let c = pool.filter((x) => x.id !== notId); if (!c.length) c = pool;
+  const tops = c.filter((x) => x.top && Math.random() < .6);
+  const arr = tops.length ? tops : c;
+  return arr[Math.floor(Math.random() * arr.length)].id;
+}
+function bindTaskLists() {
+  document.querySelectorAll('[data-list]').forEach((ul) => ul.onclick = (e) => {
+    const a = e.target.closest('[data-act]'); if (!a) return;
+    const li = a.closest('li[data-id]'); const x = S.tasks.find((t) => t.id === li.dataset.id); if (!x) return;
+    const act = a.dataset.act;
+    if (act === 'toggle') {
+      x.done = !x.done; x.doneAt = x.done ? Date.now() : null;
+      if (x.done) { earn(x.energy === 'high' ? 3 : x.energy === 'med' ? 2 : 1, x.title, e); toast(['Nice! 🎉', 'Done is better than perfect ✨', 'Look at you go! 🌱', 'One less thing 💛'][Math.floor(Math.random() * 4)]); }
+      if (pickId === x.id) { pickId = null; pickEnergy = null; }
+    } else if (act === 'step') {
+      const s = x.steps.find((s) => s.id === a.dataset.s); s.done = !s.done;
+      if (s.done) earn(1, 'Step: ' + s.t, e);
+      if (s.done && x.steps.every((s) => s.done)) toast('All steps done — tick the task! ✓');
+    } else if (act === 'star') {
+      if (!x.top && S.tasks.filter((t) => t.top && !t.done && t.date && t.date <= TODAY()).length >= 3) return toast('Top 3 is full — keep it small 💛');
+      x.top = !x.top;
+    } else if (act === 'edit') { return editTask(x); }
+    save(); render();
+  });
+}
+function editTask(x) {
+  openSheet(`<h3>Edit task</h3>
+    <div class="field"><label>Task</label><input type="text" id="eT" value="${esc(x.title)}" maxlength="200"></div>
+    <div class="field"><label>Energy needed</label><div class="chips" id="eE">${['low', 'med', 'high'].map((e) => `<button class="chip e-${e} ${x.energy === e ? 'on' : ''}" data-e="${e}">${ENERGY[e]}</button>`).join('')}</div></div>
+    <div class="row field"><div class="grow"><label class="muted" style="font-weight:600;font-size:.82em">Date</label><input type="date" id="eD" value="${x.date || ''}"></div>
+      <div style="width:120px"><label class="muted" style="font-weight:600;font-size:.82em">Minutes (guess)</label><input type="number" id="eM" min="1" max="600" value="${x.mins || ''}"></div></div>
+    <div class="field"><label>Break it into tiny steps</label>
+      <ul class="list" id="eS">${x.steps.map((s) => `<li data-s="${s.id}"><span class="grow">${esc(s.t)}</span><button class="ic" data-del="${s.id}">✕</button></li>`).join('')}</ul>
+      <form id="eSF" class="row" style="margin-top:6px"><input type="text" id="eSI" class="grow" placeholder="Smallest next action…" maxlength="160"><button class="btn sm">Add step</button></form>
+      <div class="muted" style="margin-top:6px">Tip: make the first step silly-small, like "open the laptop".</div>
+    </div>
+    <div class="row" style="justify-content:space-between;margin-top:16px;flex-wrap:wrap;gap:8px">
+      <div class="row"><button class="btn sm ghost" id="eTom">Move to tomorrow</button><button class="btn sm warn" id="eDel">Delete</button></div>
+      <button class="btn" id="eSave">Save</button>
+    </div>`, (el) => {
+    let en = x.energy, steps = x.steps.map((s) => ({ ...s }));
+    const redrawSteps = () => { $('#eS', el).innerHTML = steps.map((s) => `<li><span class="grow">${esc(s.t)}</span><button class="ic" data-del="${s.id}">✕</button></li>`).join(''); };
+    $('#eE', el).onclick = (e) => { const b = e.target.closest('[data-e]'); if (b) { en = b.dataset.e; el.querySelectorAll('#eE .chip').forEach((c) => c.classList.toggle('on', c === b)); } };
+    $('#eSF', el).onsubmit = (e) => { e.preventDefault(); const v = $('#eSI', el).value.trim(); if (!v) return; steps.push({ id: uid(), t: v, done: false }); $('#eSI', el).value = ''; redrawSteps(); $('#eSI', el).focus(); };
+    $('#eS', el).onclick = (e) => { const b = e.target.closest('[data-del]'); if (b) { steps = steps.filter((s) => s.id !== b.dataset.del); redrawSteps(); } };
+    const commit = () => { x.title = $('#eT', el).value.trim() || x.title; x.energy = en; x.date = $('#eD', el).value || null; x.mins = +$('#eM', el).value || null; x.steps = steps; };
+    $('#eSave', el).onclick = () => { commit(); save(); closeSheet(); render(); };
+    $('#eTom', el).onclick = () => { commit(); x.date = addDays(TODAY(), 1); x.top = false; save(); closeSheet(); render(); toast('Moved to tomorrow. Future-you has it. 💛'); };
+    $('#eDel', el).onclick = () => { if (!confirm('Delete this task?')) return; S.tasks = S.tasks.filter((t) => t.id !== x.id); save(); closeSheet(); render(); };
+  });
+}
+
+/* ---------- FOCUS ---------- */
+let tick;
+function startTimer(mode, min, taskId) {
+  S.timer = { mode, total: min * 60, end: Date.now() + min * 60 * 1000, paused: null, taskId: taskId || null };
+  save(); runTick();
+}
+function timerLeft() { const t = S.timer; if (!t) return 0; return t.paused != null ? t.paused : Math.max(0, Math.round((t.end - Date.now()) / 1000)); }
+function runTick() {
+  clearInterval(tick);
+  tick = setInterval(() => {
+    if (!S.timer || S.timer.paused != null) return;
+    const left = timerLeft();
+    if (tab === 'focus') drawRing();
+    document.title = `${pad(Math.floor(left / 60))}:${pad(left % 60)} · SparkDay`;
+    if (left <= 0) finishTimer();
+  }, 500);
+}
+function finishTimer() {
+  const t = S.timer; clearInterval(tick); document.title = 'SparkDay · ADHD Daily Planner';
+  if (t.mode === 'focus') {
+    const m = Math.round(t.total / 60); S.focusLog[TODAY()] = (S.focusLog[TODAY()] || 0) + m;
+    earn(2, `Focus session (${m} min)`); toast(`Focus done! +2 coins. Take a ${S.settings.breakMin}-min break 🌿`);
+  } else toast('Break over — ready when you are ✨');
+  beep(4); S.timer = null; save();
+  try { if ('Notification' in window && Notification.permission === 'granted') new Notification('SparkDay', { body: t.mode === 'focus' ? 'Focus session complete! Time for a break.' : 'Break is over.' }); } catch (e) {}
+  if (tab === 'focus') render();
+}
+function drawRing() {
+  const t = S.timer, el = $('#ringNum'); if (!el) return;
+  const left = t ? timerLeft() : S.settings.focusMin * 60;
+  el.textContent = `${pad(Math.floor(left / 60))}:${pad(left % 60)}`;
+  const C = 2 * Math.PI * 104, frac = t ? left / t.total : 1;
+  $('#ringArc').setAttribute('stroke-dashoffset', String(C * (1 - frac)));
+}
+function vFocus() {
+  const t = S.timer;
+  const C = 2 * Math.PI * 104;
+  const task = t && t.taskId ? S.tasks.find((x) => x.id === t.taskId) : null;
+  const week = [...Array(7)].map((_, i) => S.focusLog[addDays(TODAY(), -i)] || 0).reduce((a, b) => a + b, 0);
+  const openTasks = todayTasks().filter((x) => !x.done);
+  $('#view').innerHTML = `
+  <div class="card">
+    <div class="timer">
+      <div class="muted" style="margin-bottom:6px">${t ? (t.mode === 'focus' ? '🎯 Focusing' : '🌿 Break') : 'Ready when you are'}${task ? ' on: <b>' + esc(task.title) + '</b>' : ''}</div>
+      <div class="ring"><svg width="240" height="240"><circle cx="120" cy="120" r="104" fill="none" stroke="var(--accbg)" stroke-width="16"/><circle id="ringArc" cx="120" cy="120" r="104" fill="none" stroke="${t && t.mode === 'break' ? 'var(--acc2)' : 'var(--acc)'}" stroke-width="16" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="0"/></svg>
+        <div class="num"><b id="ringNum">00:00</b><span class="muted">${t ? (t.paused != null ? 'paused' : 'minutes left') : 'minutes'}</span></div></div>
+      <div class="row" style="margin-top:14px;flex-wrap:wrap;justify-content:center">
+        ${t ? `<button class="btn" id="tPause">${t.paused != null ? 'Resume' : 'Pause'}</button><button class="btn ghost" id="tStop">Stop</button>`
+            : `<button class="btn" id="tGo">Start ${S.settings.focusMin}-min focus</button><button class="btn ghost" id="tBreak">${S.settings.breakMin}-min break</button>`}
+      </div>
+    </div>
+  </div>
+  ${t ? '' : `<div class="card"><h2>Quick start</h2><div class="chips" id="qs">${[5, 10, 15, 25, 45, 60].map((m) => `<button class="chip" data-m="${m}">${m} min</button>`).join('')}</div>
+    <div class="field" style="margin-top:12px"><label>Focus on a task (optional)</label><select id="tTask"><option value="">— Just focus —</option>${openTasks.map((x) => `<option value="${x.id}">${esc(x.title)}</option>`).join('')}</select></div>
+    <div class="muted">Can't start? Try 5 minutes. Starting is the hardest part — you can stop after 5.</div></div>`}
+  <div class="card"><h2>Your focus</h2><div class="stats">
+    <div class="stat"><b>${S.focusLog[TODAY()] || 0}</b><span>min today</span></div>
+    <div class="stat"><b>${week}</b><span>min this week</span></div>
+    <div class="stat"><b>${S.jar.coins}</b><span>coins in jar</span></div></div></div>
+  <div class="card"><h2>Body-double tips</h2><ul class="muted" style="margin:0;padding-left:18px">
+    <li>Put your phone in another room for one session.</li><li>Say out loud what you're about to do.</li><li>Play the same "focus song" every time to cue your brain.</li><li>When the timer ends, stand up and drink water.</li></ul></div>`;
+  drawRing();
+  if (t) {
+    $('#tPause').onclick = () => { if (t.paused != null) { t.end = Date.now() + t.paused * 1000; t.paused = null; } else t.paused = timerLeft(); save(); render(); };
+    $('#tStop').onclick = () => { if (!confirm('Stop this session?')) return; S.timer = null; clearInterval(tick); document.title = 'SparkDay · ADHD Daily Planner'; save(); render(); };
+  } else {
+    const sel = () => $('#tTask').value || null;
+    $('#tGo').onclick = () => { askNotify(); startTimer('focus', S.settings.focusMin, sel()); render(); };
+    $('#tBreak').onclick = () => { startTimer('break', S.settings.breakMin); render(); };
+    $('#qs').onclick = (e) => { const b = e.target.closest('[data-m]'); if (b) { askNotify(); startTimer('focus', +b.dataset.m, sel()); render(); } };
+  }
+}
+function askNotify() { try { if ('Notification' in window && Notification.permission === 'default') Notification.requestPermission(); } catch (e) {} }
+
+/* ---------- BRAIN DUMP ---------- */
+function vDump() {
+  $('#view').innerHTML = `
+  <div class="hint">🧠 Get it out of your head. No sorting, no judging. Later, turn the important ones into tasks and let the rest go.</div>
+  <div class="card"><form id="dF"><textarea id="dT" placeholder="Type anything… one thought per line"></textarea>
+    <div class="row" style="justify-content:space-between;margin-top:8px"><span class="muted">Enter = new line</span><button class="btn">Dump it</button></div></form></div>
+  <div class="card"><h2>In my head <span class="r">${S.dump.length}</span></h2>
+    ${S.dump.length ? `<ul class="list" id="dL">${S.dump.map((d) => `<li data-id="${d.id}"><div class="grow"><div class="t">${esc(d.t)}</div><div class="meta">${new Date(d.at).toLocaleDateString()}</div></div>
+      <button class="btn sm ghost" data-a="task">→ Today</button><button class="ic" data-a="later" title="Tomorrow">⏭</button><button class="ic" data-a="del" title="Let it go">✕</button></li>`).join('')}</ul>
+      <div class="row" style="justify-content:flex-end;margin-top:8px"><button class="btn sm ghost" id="dClear">Let all of it go</button></div>` : `<div class="empty">Your head is clear. Enjoy it. ☁️</div>`}
+  </div>`;
+  $('#dF').onsubmit = (e) => {
+    e.preventDefault();
+    const lines = $('#dT').value.split('\n').map((s) => s.trim()).filter(Boolean);
+    if (!lines.length) return;
+    lines.reverse().forEach((t) => S.dump.unshift({ id: uid(), t: t.slice(0, 300), at: Date.now() }));
+    save(); render(); toast(`${lines.length} thought${lines.length > 1 ? 's' : ''} out of your head ✨`);
+  };
+  const L = $('#dL'); if (L) L.onclick = (e) => {
+    const b = e.target.closest('[data-a]'); if (!b) return;
+    const id = b.closest('li').dataset.id, d = S.dump.find((x) => x.id === id);
+    if (b.dataset.a !== 'del') S.tasks.push({ id: uid(), title: d.t, energy: 'low', date: b.dataset.a === 'later' ? addDays(TODAY(), 1) : TODAY(), done: false, top: false, steps: [], created: Date.now() });
+    S.dump = S.dump.filter((x) => x.id !== id); save(); render();
+    toast(b.dataset.a === 'task' ? 'Added to Today' : b.dataset.a === 'later' ? 'Added to tomorrow' : 'Let go 🍃');
+  };
+  const c = $('#dClear'); if (c) c.onclick = () => { if (confirm('Clear the whole brain dump?')) { S.dump = []; save(); render(); } };
+}
+
+/* ---------- HABITS ---------- */
+function streak(h) {
+  // Gentle streak: one missed day in a row never breaks it; two in a row does.
+  let d = TODAY(); if (!h.log[d]) d = addDays(d, -1);
+  let n = 0, miss = 0;
+  for (let i = 0; i < 400; i++) {
+    if (h.log[d]) { n++; miss = 0; } else { miss++; if (miss > 1) break; }
+    d = addDays(d, -1);
+  }
+  return n;
+}
+function vHabits() {
+  const t = TODAY();
+  const days = [...Array(7)].map((_, i) => addDays(t, i - 6));
+  const doneToday = S.habits.filter((h) => h.log[t]).length;
+  $('#view').innerHTML = `
+  <div class="hint">🌱 <b>Gentle streaks:</b> missing one day never breaks your streak. Only two missed days in a row resets it. Progress, not perfection.</div>
+  <div class="card"><h2>Today <span class="r">${doneToday}/${S.habits.length}</span></h2>
+    ${S.habits.length ? S.habits.map((h) => `<div class="habit" data-id="${h.id}"><div class="hrow">
+      <button class="chk ${h.log[t] ? 'on' : ''}" data-a="tog" data-d="${t}" style="width:34px;height:34px;border-radius:11px"></button>
+      <div class="grow"><div><b>${esc(h.emoji)}</b> ${esc(h.name)}</div><div class="meta">🔥 ${streak(h)} day streak</div></div>
+      <button class="ic" data-a="del" title="Remove">✕</button></div>
+      <div class="week7">${days.map((d) => `<button class="${h.log[d] ? 'on' : ''} ${d === t ? 'today' : ''}" data-a="tog" data-d="${d}" title="${niceDate(d)}">${DOW[parseD(d).getDay()].slice(0, 2)}</button>`).join('')}</div></div>`).join('') : '<div class="empty">Add one tiny habit to start.</div>'}
+  </div>
+  <div class="card"><h2>Add a habit</h2><form id="hF" class="row"><input type="text" id="hE" style="width:62px;text-align:center" value="⭐" maxlength="4"><input type="text" id="hN" class="grow" placeholder="e.g. Read 5 pages" maxlength="60"><button class="btn">Add</button></form>
+  <div class="muted" style="margin-top:8px">Keep it tiny: "1 push-up" beats "work out for an hour".</div></div>`;
+  $('#view').onclick = null;
+  document.querySelectorAll('.habit').forEach((row) => row.onclick = (e) => {
+    const b = e.target.closest('[data-a]'); if (!b) return;
+    const h = S.habits.find((x) => x.id === row.dataset.id);
+    if (b.dataset.a === 'del') { if (!confirm(`Remove "${h.name}"?`)) return; S.habits = S.habits.filter((x) => x !== h); }
+    else { const d = b.dataset.d; if (h.log[d]) delete h.log[d]; else { h.log[d] = true; if (d === t) earn(1, 'Habit: ' + h.name, e); } }
+    save(); render();
+  });
+  $('#hF').onsubmit = (e) => { e.preventDefault(); const n = $('#hN').value.trim(); if (!n) return; S.habits.push({ id: uid(), name: n, emoji: $('#hE').value.trim() || '⭐', log: {} }); save(); render(); };
+}
+
+/* ---------- MORE ---------- */
+const MORE = [['mood', 'Mood & energy'], ['routines', 'Routines'], ['week', 'Week'], ['jar', 'Reward jar']];
+function vMore() {
+  $('#view').innerHTML = `<div class="sub-tabs" id="mt">${MORE.map(([k, l]) => `<button data-k="${k}" class="${moreTab === k ? 'on' : ''}">${l}</button>`).join('')}</div><div id="mv"></div>`;
+  $('#mt').onclick = (e) => { const b = e.target.closest('[data-k]'); if (b) { moreTab = b.dataset.k; render(); } };
+  ({ mood: vMood, routines: vRoutines, week: vWeek, jar: vJar })[moreTab]($('#mv'));
+}
+function vMood(el) {
+  const t = TODAY(), m = S.moods[t] || {};
+  const faces = ['😣', '🙁', '😐', '🙂', '😄'];
+  const w = S.water[t] || 0, goal = S.settings.waterGoal;
+  const last = [...Array(14)].map((_, i) => addDays(t, i - 13));
+  $('#mv').innerHTML = `
+  <div class="card"><h2>How are you feeling?</h2>
+    <div class="faces" id="fM">${faces.map((f, i) => `<button class="${m.mood === i + 1 ? 'on' : ''}" data-v="${i + 1}">${f}</button>`).join('')}</div>
+    <div class="field" style="margin-top:14px"><label>Energy level</label><div class="lvls" id="fE">${[1, 2, 3, 4, 5].map((v) => `<button class="${m.energy === v ? 'on' : ''}" data-v="${v}">${v}</button>`).join('')}</div></div>
+    <div class="field"><label>Note (optional)</label><input type="text" id="fN" value="${esc(m.note || '')}" placeholder="Slept badly, big meeting, sunny day…" maxlength="200"></div>
+  </div>
+  <div class="card"><h2>💧 Water <span class="r">${w}/${goal}</span></h2>
+    <div class="water" id="wW">${[...Array(Math.max(goal, w))].map((_, i) => `<button class="${i < w ? 'on' : ''}" data-i="${i}">💧</button>`).join('')}</div></div>
+  <div class="card"><h2>Last 14 days</h2>
+    <div style="display:flex;gap:3px;align-items:flex-end;height:90px">${last.map((d) => { const x = S.moods[d]; return `<div title="${niceDate(d)}" style="flex:1;display:flex;flex-direction:column;align-items:center;gap:2px"><div style="font-size:.75em">${x && x.mood ? faces[x.mood - 1] : ''}</div><div style="width:100%;border-radius:5px;background:${x && x.energy ? 'var(--acc)' : 'var(--accbg)'};height:${x && x.energy ? x.energy * 12 : 6}px"></div></div>`; }).join('')}</div>
+    <div class="row muted" style="justify-content:space-between;font-size:.78em;margin-top:4px"><span>${niceDate(last[0])}</span><span>bars = energy</span><span>Today</span></div></div>`;
+  const upd = (k, v) => { S.moods[t] = Object.assign({}, S.moods[t], { [k]: v }); save(); };
+  $('#fM').onclick = (e) => { const b = e.target.closest('[data-v]'); if (b) { upd('mood', +b.dataset.v); render(); } };
+  $('#fE').onclick = (e) => { const b = e.target.closest('[data-v]'); if (b) { upd('energy', +b.dataset.v); render(); } };
+  $('#fN').onchange = (e) => upd('note', e.target.value.slice(0, 200));
+  $('#wW').onclick = (e) => { const b = e.target.closest('[data-i]'); if (!b) return; const i = +b.dataset.i; S.water[t] = (i + 1 === w) ? i : i + 1; if (S.water[t] === goal && w < goal) { earn(1, 'Water goal'); toast('Water goal reached! 💧'); } save(); render(); };
+}
+function vRoutines(el) {
+  const t = TODAY(); const log = S.routineLog[t] || (S.routineLog[t] = {});
+  const block = (k, title) => { const items = S.routines[k]; const n = items.filter((i) => log[i.id]).length; return `
+  <div class="card" data-k="${k}"><h2>${title} <span class="r">${n}/${items.length}</span></h2>
+    <ul class="list">${items.map((i) => `<li data-id="${i.id}" class="${log[i.id] ? 'done' : ''}"><button class="chk ${log[i.id] ? 'on' : ''}" data-a="tog"></button><span class="grow t">${esc(i.t)}</span><button class="ic" data-a="del">✕</button></li>`).join('')}</ul>
+    <form class="row" style="margin-top:8px"><input type="text" class="grow" placeholder="Add a step…" maxlength="100"><button class="btn sm">Add</button></form></div>`; };
+  $('#mv').innerHTML = `<div class="hint">Routines reset every day. Same order every time = less thinking.</div>${block('morning', '🌅 Morning routine')}${block('evening', '🌙 Evening wind-down')}`;
+  $('#mv').querySelectorAll('.card[data-k]').forEach((card) => {
+    const k = card.dataset.k;
+    card.onclick = (e) => { const b = e.target.closest('[data-a]'); if (!b) return; const id = b.closest('li').dataset.id;
+      if (b.dataset.a === 'del') S.routines[k] = S.routines[k].filter((i) => i.id !== id);
+      else { log[id] = !log[id]; if (S.routines[k].every((i) => log[i.id])) { earn(2, k + ' routine', e); toast('Routine complete! +2 coins 🎉'); } }
+      save(); render(); };
+    $('form', card).onsubmit = (e) => { e.preventDefault(); const v = $('input', card).value.trim(); if (!v) return; S.routines[k].push({ id: uid(), t: v }); save(); render(); };
+  });
+}
+function vWeek(el) {
+  const t = TODAY(); const d0 = parseD(t); const mon = addDays(t, -((d0.getDay() + 6) % 7));
+  const days = [...Array(7)].map((_, i) => addDays(mon, i));
+  if (!weekSel) weekSel = t;
+  const list = S.tasks.filter((x) => x.date === weekSel);
+  const someday = S.tasks.filter((x) => !x.date && !x.done);
+  $('#mv').innerHTML = `
+  <div class="days" id="wd">${days.map((d) => { const n = S.tasks.filter((x) => x.date === d && !x.done).length; return `<button data-d="${d}" class="${d === weekSel ? 'on' : ''}">${DOW[parseD(d).getDay()]}<b>${parseD(d).getDate()}</b><i>${n ? '•'.repeat(Math.min(n, 4)) : ''}</i></button>`; }).join('')}</div>
+  <div class="row" style="justify-content:space-between;margin-bottom:10px"><button class="btn sm ghost" id="wPrev">‹ Prev week</button><b>${niceDate(weekSel)}</b><button class="btn sm ghost" id="wNext">Next week ›</button></div>
+  <div class="card"><h2>Plan this day</h2><form id="wF" class="row"><input type="text" id="wT" class="grow" placeholder="Add a task for ${esc(niceDate(weekSel))}" maxlength="200"><button class="btn">Add</button></form>
+    ${list.length ? `<ul class="list" data-list style="margin-top:6px">${list.map(taskLi).join('')}</ul>` : '<div class="empty">Nothing planned. White space is good.</div>'}</div>
+  <div class="card"><h2>Someday / no date <span class="r">${someday.length}</span></h2>
+    ${someday.length ? `<ul class="list" data-list>${someday.map(taskLi).join('')}</ul>` : '<div class="empty">Tasks without a date land here.</div>'}</div>`;
+  $('#wd').onclick = (e) => { const b = e.target.closest('[data-d]'); if (b) { weekSel = b.dataset.d; render(); } };
+  $('#wPrev').onclick = () => { weekSel = addDays(weekSel, -7); render(); };
+  $('#wNext').onclick = () => { weekSel = addDays(weekSel, 7); render(); };
+  $('#wF').onsubmit = (e) => { e.preventDefault(); const v = $('#wT').value.trim(); if (!v) return; S.tasks.push({ id: uid(), title: v, energy: 'low', date: weekSel, done: false, top: false, steps: [], created: Date.now() }); save(); render(); };
+  bindTaskLists();
+}
+function vJar(el) {
+  const fill = Math.min(1, S.jar.coins / 60);
+  $('#mv').innerHTML = `
+  <div class="card"><div class="jar">
+    <svg class="jarsvg" viewBox="0 0 100 120"><rect x="30" y="4" width="40" height="12" rx="4" fill="var(--acc2)"/><path d="M28 18h44v8c10 6 14 14 14 26v50c0 8-6 14-14 14H28c-8 0-14-6-14-14V52c0-12 4-20 14-26z" fill="var(--accbg)" stroke="var(--acc)" stroke-width="3"/>
+      <clipPath id="jc"><path d="M28 18h44v8c10 6 14 14 14 26v50c0 8-6 14-14 14H28c-8 0-14-6-14-14V52c0-12 4-20 14-26z"/></clipPath>
+      <rect clip-path="url(#jc)" x="0" y="${116 - 90 * fill}" width="100" height="120" fill="var(--acc2)" opacity=".85"/>
+      ${[...Array(Math.min(14, Math.ceil(S.jar.coins / 4)))].map((_, i) => `<circle clip-path="url(#jc)" cx="${24 + (i * 17) % 54}" cy="${108 - Math.floor(i / 4) * 12}" r="5" fill="#fff" opacity=".7"/>`).join('')}</svg>
+    <div><div style="font-size:2.4em;font-weight:800;line-height:1">${S.jar.coins}</div><div class="muted">coins to spend · ${S.jar.earned} earned all-time</div>
+      <div class="muted" style="margin-top:6px;font-size:.82em">Earn coins: task +1/2/3 by energy, step +1, habit +1, focus +2, routine +2.</div></div></div></div>
+  <div class="card"><h2>Rewards</h2><ul class="list" id="rL">${S.jar.rewards.map((r) => `<li data-id="${r.id}"><span class="grow t">${esc(r.name)}</span><span class="tag">${r.cost} 🪙</span><button class="btn sm ${S.jar.coins >= r.cost ? '' : 'ghost'}" data-a="buy">Redeem</button><button class="ic" data-a="del">✕</button></li>`).join('') || '<li class="empty">Add something you look forward to.</li>'}</ul>
+    <form id="rF" class="row" style="margin-top:8px"><input type="text" id="rN" class="grow" placeholder="Reward" maxlength="60"><input type="number" id="rC" style="width:84px" placeholder="Cost" min="1" max="999"><button class="btn sm">Add</button></form></div>
+  <div class="card"><h2>Recent coins</h2>${S.jar.history.length ? `<ul class="list">${S.jar.history.slice(0, 12).map((h) => `<li><span class="grow t muted">${esc(h.why)}</span><b>${h.n > 0 ? '+' : ''}${h.n}</b></li>`).join('')}</ul>` : '<div class="empty">Finish anything to earn your first coin.</div>'}</div>`;
+  $('#rL').onclick = (e) => { const b = e.target.closest('[data-a]'); if (!b) return; const r = S.jar.rewards.find((x) => x.id === b.closest('li').dataset.id);
+    if (b.dataset.a === 'del') S.jar.rewards = S.jar.rewards.filter((x) => x !== r);
+    else { if (S.jar.coins < r.cost) return toast(`${r.cost - S.jar.coins} more coins to go — you've got this`); S.jar.coins -= r.cost; S.jar.history.unshift({ at: Date.now(), n: -r.cost, why: 'Reward: ' + r.name }); confetti(e.clientX, e.clientY); toast(`Enjoy your ${r.name}! You earned it 💛`); }
+    save(); render(); };
+  $('#rF').onsubmit = (e) => { e.preventDefault(); const n = $('#rN').value.trim(), c = Math.max(1, Math.min(999, +$('#rC').value || 10)); if (!n) return; S.jar.rewards.push({ id: uid(), name: n, cost: c }); save(); render(); };
+}
+
+/* ---------- SETTINGS ---------- */
+$('#btnSettings').onclick = settings;
+function settings() {
+  const st = S.settings;
+  const sw = (k, label) => `<div class="toggle"><span>${label}</span><button class="sw ${st[k] ? 'on' : ''}" data-k="${k}"></button></div>`;
+  const themes = { sage: '#7c9a86', lavender: '#8e83c0', ocean: '#5f97b5', peach: '#d98b6a', mono: '#5d625f' };
+  openSheet(`<h3>Settings</h3>
+    <div class="field"><label>Your name (for the greeting)</label><input type="text" id="sN" value="${esc(st.name)}" maxlength="30"></div>
+    <div class="field"><label>Color theme</label><div class="swatches" id="sT">${Object.entries(themes).map(([k, c]) => `<button data-t="${k}" class="${st.theme === k ? 'on' : ''}" style="background:${c}" aria-label="${k}"></button>`).join('')}</div></div>
+    ${sw('dark', 'Dark mode')}${sw('big', 'Larger text')}${sw('sound', 'Timer sound')}
+    <div class="row field" style="margin-top:12px"><div class="grow"><label class="muted" style="font-weight:600;font-size:.82em">Focus minutes</label><input type="number" id="sF" min="1" max="180" value="${st.focusMin}"></div>
+      <div class="grow"><label class="muted" style="font-weight:600;font-size:.82em">Break minutes</label><input type="number" id="sB" min="1" max="60" value="${st.breakMin}"></div>
+      <div class="grow"><label class="muted" style="font-weight:600;font-size:.82em">Water goal</label><input type="number" id="sW" min="1" max="20" value="${st.waterGoal}"></div></div>
+    <div class="card" style="background:var(--accbg);border:0;margin-top:6px"><h2>💾 Backup your data</h2>
+      <div class="muted" style="margin-bottom:10px">Everything is stored only on this device. Download a backup now and then, or use it to move to a new phone or computer.</div>
+      <div class="row" style="flex-wrap:wrap"><button class="btn sm" id="sExp">Download backup</button><label class="btn sm ghost" style="background:var(--card)">Restore backup<input type="file" id="sImp" accept=".json,application/json" hidden></label></div></div>
+    <div class="row" style="justify-content:space-between;margin-top:6px;flex-wrap:wrap;gap:8px"><button class="btn sm warn" id="sReset">Erase everything</button><button class="btn" id="sDone">Done</button></div>
+    <div class="muted" style="margin-top:14px;font-size:.78em;text-align:center">SparkDay ADHD Planner · by CanSpark Studio · v1.0<br>No account, no tracking. Your data never leaves this device.</div>`, (el) => {
+    $('#sT', el).onclick = (e) => { const b = e.target.closest('[data-t]'); if (!b) return; st.theme = b.dataset.t; el.querySelectorAll('#sT button').forEach((x) => x.classList.toggle('on', x === b)); save(); applyLook(); };
+    el.querySelectorAll('.sw').forEach((b) => b.onclick = () => { st[b.dataset.k] = !st[b.dataset.k]; b.classList.toggle('on'); save(); applyLook(); });
+    $('#sExp', el).onclick = exportData;
+    $('#sImp', el).onchange = importData;
+    $('#sReset', el).onclick = () => { if (!confirm('Erase ALL your SparkDay data on this device? This cannot be undone. (Tip: download a backup first.)')) return; S = defaults(); save(); closeSheet(); go('today'); toast('Fresh start ✨'); };
+    $('#sDone', el).onclick = () => {
+      st.name = $('#sN', el).value.trim().slice(0, 30);
+      st.focusMin = Math.max(1, Math.min(180, +$('#sF', el).value || 25));
+      st.breakMin = Math.max(1, Math.min(60, +$('#sB', el).value || 5));
+      st.waterGoal = Math.max(1, Math.min(20, +$('#sW', el).value || 8));
+      save(); closeSheet(); render();
+    };
+  });
+}
+function exportData() {
+  if (DEMO) return toast('Backups are available in the full version');
+  const blob = new Blob([JSON.stringify(S, null, 1)], { type: 'application/json' });
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `sparkday-backup-${TODAY()}.json`;
+  document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500);
+  toast('Backup downloaded 💾');
+}
+function importData(e) {
+  const f = e.target.files[0]; if (!f) return;
+  const r = new FileReader();
+  r.onload = () => {
+    try {
+      const d = JSON.parse(r.result);
+      if (!d || !Array.isArray(d.tasks) || !Array.isArray(d.habits)) throw new Error('bad');
+      if (!confirm('Replace the data on this device with this backup?')) return;
+      S = Object.assign(defaults(), d); S.settings = Object.assign(defaults().settings, d.settings); save(); closeSheet(); go('today'); toast('Backup restored ✓');
+    } catch (err) { toast('That file is not a SparkDay backup'); }
+  };
+  r.readAsText(f);
+}
+
+/* ---------- boot ---------- */
+load();
+if (DEMO) $('#demoBar').innerHTML = `<div class="demo-bar">✨ Free demo — changes reset when you close the tab. <a href="${SHOP_URL}" target="_blank" rel="noopener">Get the full app</a></div>`;
+renderTabs(); render();
+if (S.timer) { if (timerLeft() <= 0 && S.timer.paused == null) finishTimer(); else runTick(); }
+let lastDay = TODAY();
+setInterval(() => { if (TODAY() !== lastDay) { lastDay = TODAY(); render(); } }, 60000);
+document.addEventListener('visibilitychange', () => { if (!document.hidden) { if (S.timer && S.timer.paused == null && timerLeft() <= 0) finishTimer(); else if (tab === 'focus') drawRing(); } });
+if ('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js').catch(() => {});
+</script>
+</body>
+</html>
